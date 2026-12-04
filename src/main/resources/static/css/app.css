@@ -495,3 +495,20 @@ a { color: var(--green); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+.chip-select {
+  width: 100%;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.chip-select:hover,
+.chip-select:focus-visible {
+  background: var(--green-wash);
+  border-color: var(--green);
+}

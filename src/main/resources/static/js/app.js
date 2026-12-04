@@ -286,7 +286,6 @@
     if (!text || busy) return;
     busy = true;
     $('chat-send').disabled = true;
-    $('chips').hidden = true;
     addUser(text);
     $('chat-input').value = '';
     const typing = addTyping();
@@ -310,12 +309,29 @@
 
   function renderChips() {
     const box = $('chips');
+    const sel = el('select', 'chip-select');
+    sel.id = 'suggestions';
+    sel.setAttribute('aria-label', 'Suggested questions');
+
+    const first = el('option', null, 'Suggested questions\u2026');
+    first.value = '';
+    sel.appendChild(first);
+
     SUGGESTIONS.forEach(s => {
-      const b = el('button', 'chip', s);
-      b.type = 'button';
-      b.addEventListener('click', () => ask(s));
-      box.appendChild(b);
+      const o = el('option', null, s);
+      o.value = s;
+      sel.appendChild(o);
     });
+
+    sel.addEventListener('change', () => {
+      if (!sel.value) return;
+      const input = $('chat-input');
+      input.value = sel.value;
+      sel.selectedIndex = 0;   // reset so the same question can be picked again
+      input.focus();
+    });
+
+    box.appendChild(sel);
   }
 
   /* ---------- wiring ---------- */
