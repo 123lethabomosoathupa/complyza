@@ -46,8 +46,9 @@ public class ApiExceptionHandler {
             return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
                     "The AI model is busy right now. Please try again in a moment.");
         }
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
-                "The request could not be completed. Please try again.");
+        // TEMPORARY DEBUG: shows the real cause. Replace with the generic message afterwards.
+        String shortCause = all.length() > 400 ? all.substring(0, 400) : all;
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "DEBUG: " + shortCause);
     }
 
     private static String allMessages(Throwable t) {
@@ -55,8 +56,6 @@ public class ApiExceptionHandler {
         for (Throwable c = t; c != null && sb.length() < 2000; c = c.getCause() == c ? null : c.getCause()) {
             sb.append(c.getMessage()).append(" | ");
         }
-        String shortCause = all.length() > 400 ? all.substring(0, 400) : all;
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
-                "DEBUG: " + shortCause);
+        return sb.toString();
     }
 }
