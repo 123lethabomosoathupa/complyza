@@ -31,13 +31,18 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     ProblemDetail upstream(RuntimeException e) {
-        log.error("Request failed", e);
-        String all = allMessages(e).toLowerCase();
-        if (all.contains("429") || all.contains("quota") || all.contains("rate limit")) {
+        String all = allMessages(e);
+        log.error("Request failed: {}", all, e);
+        String lower = all.toLowerCase();
+        if (lower.contains("per day")) {
+            return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
+                    "The daily AI limit has been reached. Please try again tomorrow.");
+        }
+        if (lower.contains("429") || lower.contains("quota") || lower.contains("rate limit")) {
             return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
                     "The AI service is rate limited. Please wait a minute and try again.");
         }
-        if (all.contains("503") || all.contains("high demand") || all.contains("overloaded")) {
+        if (lower.contains("503") || lower.contains("high demand") || lower.contains("overloaded")) {
             return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
                     "The AI model is busy right now. Please try again in a moment.");
         }
@@ -48,7 +53,7 @@ public class ApiExceptionHandler {
     private static String allMessages(Throwable t) {
         StringBuilder sb = new StringBuilder();
         for (Throwable c = t; c != null && sb.length() < 2000; c = c.getCause() == c ? null : c.getCause()) {
-            sb.append(c.getMessage()).append(' ');
+            sb.append(c.getMessage()).append(" | ");
         }
         return sb.toString();
     }

@@ -136,18 +136,21 @@ public class ComplianceQaService {
     }
 
     private static boolean isTransient(Throwable e) {
-        for (Throwable t = e; t != null; t = t.getCause()) {
-            String m = String.valueOf(t.getMessage()).toLowerCase();
-            if (m.contains("503") || m.contains("429") || m.contains("high demand")
-                    || m.contains("unavailable") || m.contains("quota") || m.contains("overloaded")) {
-                return true;
-            }
-            if (t.getCause() == t) {
-                break;
-            }
+    for (Throwable t = e; t != null; t = t.getCause()) {
+        String m = String.valueOf(t.getMessage()).toLowerCase();
+        if (m.contains("per day")) {
+            return false;   // daily quota: retrying only burns requests
         }
-        return false;
+        if (m.contains("503") || m.contains("429") || m.contains("high demand")
+                || m.contains("unavailable") || m.contains("overloaded")) {
+            return true;
+        }
+        if (t.getCause() == t) {
+            break;
+        }
     }
+    return false;
+}
 
     private static String rootMessage(Throwable e) {
         Throwable t = e;
