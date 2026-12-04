@@ -22,11 +22,21 @@ spring:
       max-request-size: 25MB
   ai:
     # Which provider runs chat and embeddings. Local default: Ollama.
-    # The "gemini" profile (below) switches both to Google Gemini.
+    # The "gemini" profile switches embeddings (and chat) to Google Gemini.
+    # The "groq" profile then moves chat to Groq.
     model:
       chat: ollama
       embedding: ollama
       embedding.text: none
+      # The OpenAI starter (used for Groq) must not create these extra beans:
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      # Placeholder so startup works when the "groq" profile is not active.
+      api-key: ${GROQ_API_KEY:not-set}
     google:
       genai:
         # The Gemini embedding connection needs a key at startup even when Gemini is not used,
@@ -126,3 +136,23 @@ app:
   ingest:
     batch-size: 10               # Gemini free tier: 100 embedding requests per minute, counted per text
     pause-seconds: 10            # about 50 texts per minute, well under the limit
+
+---
+# Groq for chat (OpenAI-compatible). Embeddings stay on Gemini because Groq has none.
+# Activate with: SPRING_PROFILES_ACTIVE=prod,gemini,groq  (groq must come last)
+spring:
+  config:
+    activate:
+      on-profile: groq
+  ai:
+    model:
+      chat: openai
+    openai:
+      base-url: https://api.groq.com/openai
+      api-key: ${GROQ_API_KEY}
+      chat:
+        options:
+          model: ${GROQ_CHAT_MODEL:llama-3.3-70b-versatile}
+          temperature: 0.0
+app:
+  chat-model-label: groq/${GROQ_CHAT_MODEL:llama-3.3-70b-versatile}
