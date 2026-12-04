@@ -55,7 +55,7 @@ public class ApiExceptionHandler {
         for (Throwable c = t; c != null && sb.length() < 2000; c = c.getCause() == c ? null : c.getCause()) {
             sb.append(c.getMessage()).append(" | ");
         }
-        return         String shortCause = all.length() > 400 ? all.substring(0, 400) : all;
+        String shortCause = all.length() > 400 ? all.substring(0, 400) : all;
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
                 "DEBUG: " + shortCause);
     }
